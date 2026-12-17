@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoyNonton · Rekomendasi Film</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ease:cubic-bezier(.22,1,.36,1)}
+  html{scroll-behavior:smooth}
+  body{background:#04050b;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  #cosmos{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+  [hidden]{display:none!important}
+  .glass{background:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 30px 70px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
+  .grad{background:linear-gradient(100deg,#fff 10%,#a9c4ff 45%,#d7b4ff 70%,#ffc9d9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .eyebrow{font-size:.85rem;font-weight:600;color:#8fb0ff}
+  .card{transition:transform .4s var(--ease),box-shadow .4s,border-color .4s}
+  .card:hover,.card:focus-visible{transform:translateY(-6px);border-color:rgba(143,176,255,.6);box-shadow:0 20px 40px -18px rgba(143,176,255,.55)}
+  button:focus-visible,a:focus-visible{outline:2px solid #8fb0ff;outline-offset:3px}
+  .art{position:relative;display:block;overflow:hidden;background:linear-gradient(135deg,hsl(var(--h) 60% 38%),hsl(calc(var(--h) + 60) 55% 13%))}
+  .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+  .card:hover .art img{transform:scale(1.07)}
+  .holes{height:10px;opacity:.28;background:repeating-linear-gradient(90deg,#fff 0 12px,transparent 12px 24px)}
+  .skel{animation:pulse 1.3s ease-in-out infinite;background:rgba(255,255,255,.08)}
+  .rise{animation:rise .7s var(--ease) backwards}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}}
+  @keyframes pulse{50%{opacity:.45}}
+  /* Judul bergerak */
+  .word{display:inline-block;animation:drop .9s var(--ease) backwards,flow 6s ease-in-out infinite alternate;background-size:220% 100%}
+  @keyframes drop{from{opacity:0;transform:translateY(60px) rotate(6deg);filter:blur(10px)}}
+  @keyframes flow{to{background-position:100% 0}}
+  h1 .word.grad{background-image:linear-gradient(100deg,#fff,#a9c4ff,#d7b4ff,#ffc9d9,#fff)}
+  .ticker{overflow:hidden;white-space:nowrap;border-block:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);transform:rotate(-1.5deg) scale(1.02)}
+  .ticker>div{display:inline-flex;animation:run 45s linear infinite}
+  .ticker:hover>div{animation-play-state:paused}
+  @keyframes run{to{transform:translateX(-50%)}}
+  /* Deretan poster populer */
+  .reel{overflow:hidden;margin:0 calc(50% - 50vw) 2.5rem;padding:2rem 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  .track{display:flex;width:max-content}
+  .track.run{animation:run 55s linear infinite}
+  .reel:hover .track,.reel:focus-within .track{animation-play-state:paused}
+  .slot{flex:none;width:clamp(150px,19vw,220px);padding:0 10px;transition:transform .5s var(--ease)}
+  .slot:nth-child(odd){transform:rotate(-3deg) translateY(10px)}
+  .slot:nth-child(even){transform:rotate(3deg) translateY(-8px)}
+  .slot:hover,.slot:focus-within{transform:none;position:relative;z-index:2}
+  .rank{position:absolute;left:4px;bottom:44px;font-size:4.2rem;line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:2px #fff;filter:drop-shadow(0 4px 10px #000);pointer-events:none}
+  @media (prefers-reduced-motion:reduce){.reel{overflow-x:auto}}
+  /* Bingkai rol film */
+  .film{display:block;position:relative;padding:16px 6px;background:#08090f;border:1px solid rgba(255,255,255,.16);border-radius:10px}
+  .film::before,.film::after{content:"";position:absolute;left:7px;right:7px;height:7px;
+    background:repeating-linear-gradient(90deg,rgba(215,220,255,.55) 0 7px,transparent 7px 14px)}
+  .film::before{top:5px}.film::after{bottom:5px}
+  .film .art{border-radius:4px}
+  .card:hover,.card:focus-visible{transform:perspective(900px) translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  .card:hover .film::before,.card:hover .film::after{animation:roll .6s linear infinite}
+  @keyframes roll{to{background-position:14px 0}}
+  .art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+  .card:hover .art::after{transform:translateX(120%)}
+  #bar{position:fixed;top:0;left:0;height:3px;width:100%;z-index:50;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#a9c4ff,#d7b4ff,#ffc9d9)}
+  section[id]:not(#hero){opacity:0;transform:translateY(50px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  section[id].in:not(#hero){opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){section[id]:not(#hero){opacity:1;transform:none}.ticker{overflow-x:auto}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cosmos" aria-hidden="true"></canvas>
+<div id="bar" aria-hidden="true"></div>
+
+<header class="fixed top-4 inset-x-0 z-40 px-4">
+  <nav class="glass max-w-4xl mx-auto rounded-full px-5 py-3 flex items-center justify-between gap-3 text-sm">
+    <a href="#hero" class="font-bold text-base">WoyNonton</a>
+    <div class="hidden sm:flex gap-6 text-white/65">
+      <a class="hover:text-white" href="#top">Top Rating</a>
+      <a class="hover:text-white" href="#reference">Acuan</a>
+      <a class="hover:text-white" href="#results">Prediksi</a>
+      <a class="hover:text-white" href="#pipeline">Pipeline</a>
+    </div>
+    <span class="flex items-center gap-2 text-white/65"><i id="dot" class="w-2 h-2 rounded-full bg-yellow-400"></i><span id="health">Menghubungkan…</span></span>
+  </nav>
+</header>
+
+<main class="max-w-6xl mx-auto px-5 sm:px-8">
+  <section id="hero" class="relative z-30 pt-24 pb-14">
+    <p class="eyebrow text-center">🔥 Sedang populer · klik poster untuk mulai</p>
+    <div class="reel"><div id="popular" class="track"></div></div>
+    <div class="max-w-3xl mx-auto text-center">
+      <h1 aria-label="Temukan film berikutnya." class="text-5xl sm:text-6xl xl:text-7xl font-extrabold tracking-tighter leading-[1.05] pb-2">
+        <span class="word grad pr-2">Temukan</span> <span class="word grad pr-2" style="animation-delay:.15s">film</span><br>
+        <span class="word grad pr-2" style="animation-delay:.3s">berikutnya.</span></h1>
+      <p class="mt-5 text-lg text-white/60">Sebutkan satu film yang kamu suka. Model mencocokkan cerita, genre, pemeran, dan profil ratingnya.</p>
+      <form id="form" class="relative mt-7 text-left" autocomplete="off">
+        <div class="glass rounded-full flex items-center gap-3 p-2 pl-6 focus-within:ring-2 ring-indigo-300/60">
+          <input id="q" placeholder="Cari judul film…" aria-label="Cari judul film" class="flex-1 min-w-0 bg-transparent outline-none text-lg placeholder-white/35">
+          <button class="shrink-0 rounded-full px-5 py-3 text-sm font-semibold text-slate-950 bg-gradient-to-r from-blue-200 via-purple-200 to-pink-200 hover:brightness-110">Cari →</button>
+        </div>
+        <ul id="list" hidden class="absolute z-30 inset-x-0 mt-2 p-2 rounded-3xl border border-white/15 bg-[#10122a] shadow-2xl max-h-80 overflow-auto"></ul>
+      </form>
+      <p id="msg" role="status" class="mt-3 text-sm text-pink-200"></p>
+    </div>
+  </section>
+
+  <div class="ticker py-4 my-4" aria-hidden="true"><div id="ticker" class="text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white/25"></div></div>
+
+  <section id="top" class="py-16 scroll-mt-20">
+    <p class="eyebrow">Top Segmen by Rating</p>
+    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1 mb-8">Terbaik dari tiap segmen</h2>
+    <div id="rated" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+  </section>
+
+  <section id="reference" class="py-16 scroll-mt-20">
+    <p class="eyebrow">Film acuan</p>
+    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1 mb-8">Titik awal rekomendasi</h2>
+    <div id="ref" class="glass rounded-[2rem] p-8 text-center text-white/55">Pilih film dari kartu di atas atau cari judulnya.</div>
+  </section>
+
+  <section id="results" class="py-16 scroll-mt-20">
+    <p class="eyebrow">Hasil prediksi model</p>
+    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1">Rekomendasi untukmu</h2>
+    <div class="flex flex-wrap items-center justify-between gap-4 mt-8">
+      <div id="tabs" class="glass flex rounded-full p-1 text-sm font-medium">
+        <button data-mode="knn" aria-pressed="true" class="px-6 py-2 rounded-full text-white/55 aria-pressed:bg-white/20 aria-pressed:text-white transition">KNN</button>
+        <button data-mode="cluster" aria-pressed="false" class="px-6 py-2 rounded-full text-white/55 aria-pressed:bg-white/20 aria-pressed:text-white transition">Klaster</button>
+      </div>
+      <label class="flex items-center gap-3 text-sm text-white/75 cursor-pointer">
+        <input id="released" type="checkbox" class="w-5 h-5 accent-green-500"> Hanya yang sudah rilis
+      </label>
+    </div>
+    <p id="note" class="text-sm text-white/45 mt-3"></p>
+    <div id="grid" aria-live="polite" class="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-7 mt-8"></div>
+  </section>
+
+  <section id="pipeline" class="py-16 scroll-mt-20">
+    <p class="eyebrow">Arsitektur Feature Engineering</p>
+    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1 mb-8">Sepuluh langkah pipeline</h2>
+    <p class="-mt-4 mb-8 max-w-2xl text-white/60">Dari dataset mentah sampai rekomendasi di halaman ini. Klik sebuah langkah untuk membaca penjelasannya.</p>
+    <div id="steps" class="space-y-10"></div>
+    <p class="glass rounded-2xl p-5 mt-10 text-sm text-white/60"><b class="text-white">Keterbatasan.</b> Bobot fitur ditetapkan secara manual dan belum dioptimalkan. Sistem juga belum diuji dengan data preferensi pengguna, sehingga ketepatannya belum dapat dinyatakan secara kuantitatif.</p>
+  </section>
+</main>
+
+<footer class="text-center text-sm text-white/35 px-5 py-10">WoyNonton · UAS Feature Engineering<br>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+
+<script>
+const lokal = ['localhost', '127.0.0.1'].includes(location.hostname);
+const API = location.protocol === 'file:' || (lokal && location.port !== '8000') ? 'http://localhost:8000' : '';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = (v, d = 2) => v == null || v === '' ? '–' : Number(v).toFixed(d);
+const state = { id: null, mode: 'knn' };
+const notes = {
+  knn: 'Film paling mirip dari sisi cerita, genre, pemeran, profil rating, dan bahasa.',
+  cluster: 'Film satu segmen K-Means dengan popularitas dan tanggal rilis paling dekat (bukan kemiripan cerita).'
+};
+
+async function get(path) {
+  const r = await fetch(API + path);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+/* Poster: gradasi selalu ada, gambar TMDB menimpanya bila tersedia */
+const posters = new Map();
+const art = (m, cls, wrap = '') => `<span class="film ${wrap}"><span class="art ${cls}" data-poster="${esc(m.id)}" style="--h:${(m.id * 47) % 360}"></span></span>`;
+function loadPosters(root) {
+  root.querySelectorAll('[data-poster]').forEach(async el => {
+    const id = el.dataset.poster;
+    if (!posters.has(id)) posters.set(id, get(`/api/poster/${id}`).then(d => d.poster_url).catch(() => null));
+    const url = await posters.get(id);
+    if (!url) return;
+    const img = new Image();
+    img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove(); img.src = url;
+    el.prepend(img);
+  });
+}
+const skeleton = (n, cls) => Array(n).fill(`<div class="skel rounded-2xl ${cls}"></div>`).join('');
+const chip = t => `<span class="text-xs px-3 py-1 rounded-full bg-white/10 border border-white/15">${esc(t)}</span>`;
+
+/* Film populer (frame rol film) dan Top Segmen */
+const frame = (m, i) => `
+  <div class="slot">
+    <button data-id="${esc(m.id)}" class="card relative block w-full rounded-xl text-left" aria-label="Pilih ${esc(m.title)}, peringkat ${i + 1}">
+      ${art(m, 'aspect-[2/3]')}
+      <span class="rank">${i + 1}</span>
+      <span class="block mt-2 text-sm font-semibold truncate">${esc(m.title)}</span>
+      <span class="block text-xs text-white/55"><span class="text-amber-200">★ ${esc(m.rating_display)}</span> · ${esc(m.release_year || '–')}</span>
+    </button>
+  </div>`;
+const rated = (m, i) => `
+  <button data-id="${esc(m.id)}" class="card rise glass rounded-2xl p-2 text-left flex flex-col" style="animation-delay:${i * 60}ms">
+    ${art(m, 'aspect-[2/3] rounded-xl')}
+    <span class="mt-2 px-1 text-sm font-semibold line-clamp-2">${esc(m.title)}</span>
+    <span class="px-1 mt-1 text-xs text-amber-200">★ ${esc(m.rating_display)} <span class="text-white/45">· ${esc(m.release_year || '–')}</span></span>
+    <span class="px-1 mt-1 pb-1 text-[11px] text-white/40">${esc(m.cluster_name)}</span>
+  </button>`;
+
+async function shelf(box, path, template, count, cls) {
+  box.innerHTML = skeleton(count, cls);
+  try {
+    const items = await get(path);
+    box.innerHTML = items.map(template).join('');
+    if (box.classList.contains('track') && items.length) {
+      // salinan kedua agar putaran mulus; disembunyikan dari keyboard dan pembaca layar
+      const copy = box.cloneNode(true);
+      copy.querySelectorAll('button').forEach(b => { b.tabIndex = -1; });
+      [...copy.children].forEach(c => { c.setAttribute('aria-hidden', 'true'); box.append(c); });
+      box.classList.add('run');
+    }
+    loadPosters(box);
+  } catch {
+    box.innerHTML = '<p class="col-span-full p-4 text-sm text-white/60">Gagal memuat. Pastikan server berjalan. <button class="underline">Coba lagi</button></p>';
+    box.querySelector('button').onclick = e => { e.stopPropagation(); shelf(box, path, template, count, cls); };
+  }
+}
+
+/* Film acuan + rekomendasi */
+function showRef(m) {
+  const metric = (label, value) => `<div class="glass rounded-2xl p-4"><p class="text-xs text-white/50">${label}</p><p class="text-2xl font-bold mt-1">${esc(value)}</p></div>`;
+  $('#ref').className = 'rise glass rounded-[2rem] p-5 sm:p-8 grid md:grid-cols-[240px_1fr] gap-8';
+  $('#ref').innerHTML = `
+    ${art(m, 'aspect-[2/3]', 'w-full max-w-[250px] mx-auto self-start')}
+    <div class="min-w-0">
+      <div class="flex flex-wrap gap-2">${[m.cluster_name, m.status, ...String(m.genres || '').split('|')].filter(Boolean).map(chip).join('')}</div>
+      <h3 class="text-3xl sm:text-4xl font-bold tracking-tight mt-4">${esc(m.title)}</h3>
+      <p class="text-white/45 mt-1">${esc(m.release_year || '–')} · ${esc(String(m.original_language || '').toUpperCase())}</p>
+      <p class="text-white/70 leading-relaxed mt-4">${esc(m.overview)}</p>
+      <div class="grid grid-cols-3 gap-3 mt-6">
+        ${metric('Rating', m.rating_display)}${metric('Bayesian WR', num(m.weighted_rating))}${metric('Total vote', Number(m.vote_count || 0).toLocaleString('id-ID'))}
+      </div>
+    </div>`;
+  loadPosters($('#ref'));
+}
+
+const result = (m, i) => `
+  <button data-id="${esc(m.id)}" class="card rise glass rounded-3xl p-3 text-left flex flex-col" style="animation-delay:${i * 60}ms">
+    ${art(m, 'aspect-[2/3] rounded-2xl')}
+    <span class="mt-3 px-1 font-semibold sm:text-lg leading-tight">${esc(m.title)}</span>
+    <span class="px-1 mt-1 text-xs text-white/45">${esc(m.release_year || '–')} · ★ ${esc(m.rating_display)}</span>
+    <span class="px-1 mt-2 text-sm text-white/60 line-clamp-3 hidden sm:block">${esc(m.overview)}</span>
+    <span class="block mt-auto px-1 pt-3 text-xs text-white/55">${state.mode === 'knn'
+      ? `Kemiripan ${num(m.similarity, 1)}%
+         <span class="block h-1.5 mt-1 rounded-full bg-white/10 overflow-hidden"><span class="block h-full bg-gradient-to-r from-sky-400 to-fuchsia-400" style="width:${Math.min(100, m.similarity || 0)}%"></span></span>`
+      : `Popularitas ${num(m.popularity, 1)} · ${esc(m.release_date || 'tanggal tidak diketahui')}`}</span>
+  </button>`;
+
+let request = 0;
+async function load() {
+  if (state.id === null) return;
+  const mine = ++request, grid = $('#grid');
+  grid.innerHTML = skeleton(6, 'aspect-[2/3]');
+  try {
+    const data = await get(`/api/recommend/${state.id}?mode=${state.mode}&n=6&exclude_upcoming=${$('#released').checked}`);
+    if (mine !== request) return;   // abaikan jawaban lama
+    showRef(data.selected);
+    grid.innerHTML = data.recommendations.map(result).join('') || '<p class="col-span-full text-white/55">Tidak ada rekomendasi untuk filter ini.</p>';
+    loadPosters(grid);
+  } catch (e) {
+    if (mine !== request) return;
+    grid.innerHTML = `<p class="col-span-full text-red-300">Gagal memuat (${esc(e.message)}). <button id="retry" class="underline">Coba lagi</button></p>`;
+    $('#retry').onclick = load;
+  }
+}
+function select(id) {
+  state.id = id;
+  $('#reference').scrollIntoView();
+  load();
+}
+document.querySelector('main').addEventListener('click', e => {
+  const card = e.target.closest('button[data-id]');
+  if (card) select(card.dataset.id);
+});
+
+$('#tabs').addEventListener('click', e => {
+  const tab = e.target.closest('[data-mode]');
+  if (!tab) return;
+  state.mode = tab.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b === tab));
+  $('#note').textContent = notes[state.mode];
+  load();
+});
+$('#released').addEventListener('change', load);
+$('#note').textContent = notes.knn;
+
+/* Pencarian */
+const q = $('#q'), list = $('#list');
+let timer, seq = 0, hits = [], active = 0;
+function paint() {
+  list.innerHTML = hits.length ? hits.map((m, i) => `
+    <li><button type="button" data-id="${esc(m.id)}" class="w-full flex justify-between gap-4 px-4 py-3 rounded-2xl text-left hover:bg-white/10 ${i === active ? 'bg-white/10' : ''}">
+      <span class="truncate">${esc(m.title)}</span><span class="text-white/45">${esc(m.release_year || '')}</span></button></li>`).join('')
+    : '<li class="px-4 py-3 text-white/50">Film tidak ditemukan. Coba judul asli (bahasa Inggris).</li>';
+  list.hidden = false;
+}
+async function search() {
+  const mine = ++seq, term = q.value.trim();
+  if (!term) return false;
+  try {
+    const found = await get(`/api/search?q=${encodeURIComponent(term)}&limit=8`);
+    if (mine !== seq) return false;
+    hits = found; active = 0; paint();
+    return true;
+  } catch {
+    $('#msg').textContent = 'Server tidak bisa dihubungi.';
+    return false;
+  }
+}
+q.addEventListener('input', () => {
+  clearTimeout(timer); seq++; hits = []; list.hidden = true; $('#msg').textContent = '';
+  timer = setTimeout(search, 220);
+});
+q.addEventListener('keydown', e => {
+  if (e.key === 'Escape') list.hidden = true;
+  if (!hits.length || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+  e.preventDefault();
+  active = (active + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+  paint();
+});
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearTimeout(timer);
+  if (!q.value.trim()) { $('#msg').textContent = 'Ketik judul film dulu.'; return q.focus(); }
+  if (!hits.length && !(await search())) return;
+  const m = hits[active];
+  if (!m) return;
+  q.value = m.title; list.hidden = true; select(m.id);
+});
+list.addEventListener('click', e => { if (e.target.closest('[data-id]')) list.hidden = true; });
+document.addEventListener('click', e => { if (!$('#form').contains(e.target)) list.hidden = true; });
+
+/* Pipeline */
+const fase = [
+  ['Fase 1 · Persiapan data', [
+    ['Load & Cleaning', 'Data bersih', 'Kolom indeks bawaan, film dewasa, data tanpa judul, dan ID ganda dihapus.'],
+    ['Data API TMDB', 'Data lebih kaya', 'Setiap film dilengkapi genre, kata kunci, sutradara, dan lima pemeran utama. Sinopsis yang kosong diisi dari sumber yang sama.'],
+    ['Hidden Missing Value', '0 → NaN', 'Vote bernilai nol menandakan film belum dinilai, sehingga diubah menjadi NaN agar tidak dibaca sebagai rating buruk. Tahun diambil dari tanggal rilis.']
+  ]],
+  ['Fase 2 · Feature engineering', [
+    ['Log + Iterative Imputation', 'log(1 + x)', 'Popularitas dan jumlah vote yang miring ditransformasi. Nilai kosong diperkirakan dari variabel lain dan hanya dipakai untuk pemodelan.'],
+    ['Weighted Rating', 'v/(v+m)·R + m/(v+m)·C', 'R adalah rating film, v jumlah vote, C rata-rata seluruh film, dan m batas vote pada persentil ke-80. Dipakai untuk Top Segmen by Rating.'],
+    ['StandardScaler', 'z = (x − μ) / σ', 'Fitur numerik disetarakan agar tidak ada yang mendominasi karena perbedaan satuan.'],
+    ['TF-IDF Cerita + Metadata', '60% : 40%', 'Judul dan sinopsis menjadi vektor TF-IDF, lalu digabung dengan vektor kata kunci, sutradara, dan pemeran.']
+  ]],
+  ['Fase 3 · Pemodelan dan penerapan', [
+    ['K-Means Segmentasi', 'Popularitas + tanggal', 'Jumlah segmen dipilih dari 4 sampai 8 memakai silhouette score. Tab Klaster menampilkan film satu segmen yang paling dekat.'],
+    ['KNN Hibrida', '55 · 20 · 15 · 10', 'Sebanyak 300 kandidat dengan teks termirip diurutkan ulang: teks 55%, genre 20%, profil angka 15%, bahasa 10%. Popularitas tidak disertakan.'],
+    ['Export & Backend', '.joblib → FastAPI', 'Model disimpan, dimuat recommender.py, lalu disajikan ke halaman ini melalui FastAPI.']
+  ]]
+];
+let no = 0;
+$('#steps').innerHTML = fase.map(([judul, langkah]) => `
+  <div>
+    <h3 class="flex items-center gap-3 font-semibold text-indigo-200 mb-4">${judul}<span class="flex-1 h-px bg-gradient-to-r from-indigo-300/40 to-transparent"></span></h3>
+    <ol class="grid md:grid-cols-2 gap-4 items-start">${langkah.map(([t, kunci, d]) => `
+      <li><details class="group glass rounded-3xl open:border-indigo-300/50 transition-colors">
+        <summary class="flex items-center gap-4 p-5 cursor-pointer list-none rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">
+          <span class="grad w-9 shrink-0 text-3xl font-extrabold">${++no}</span>
+          <span class="flex-1 min-w-0"><span class="block font-semibold">${t}</span><span class="block text-xs font-mono text-pink-200/70 mt-1">${kunci}</span></span>
+          <span class="text-2xl text-white/40 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+        </summary>
+        <p class="rise px-5 pb-5 pl-[4.5rem] text-sm leading-relaxed text-white/65">${d}</p>
+      </details></li>`).join('')}
+    </ol>
+  </div>`).join('');
+$('#steps details').open = true;
+
+/* Latar bintang */
+(() => {
+  const cv = $('#cosmos'), ctx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars = [];
+  function resize() {
+    cv.width = innerWidth; cv.height = innerHeight;
+    stars = Array.from({ length: Math.min(220, innerWidth * innerHeight / 7000) }, () =>
+      ({ x: Math.random() * cv.width, y: Math.random() * cv.height, z: Math.random() + .2 }));
+  }
+  function draw() {
+    const { width: w, height: h } = cv;
+    ctx.fillStyle = '#04050b'; ctx.fillRect(0, 0, w, h);
+    [[.15, .2, '76,60,190'], [.85, .25, '24,110,170'], [.6, .85, '150,45,120']].forEach(([x, y, c]) => {
+      const g = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, Math.max(w, h) * .6);
+      g.addColorStop(0, `rgba(${c},.28)`); g.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
+    ctx.fillStyle = '#dbe6ff';
+    for (const s of stars) {
+      s.y = (s.y - s.z * .08 + h) % h;
+      ctx.globalAlpha = .25 + s.z * .5;
+      ctx.fillRect(s.x, s.y, s.z * 1.6, s.z * 1.6);
+    }
+    ctx.globalAlpha = 1;
+    if (!still) requestAnimationFrame(draw);
+  }
+  addEventListener('resize', () => { resize(); if (still) draw(); });
+  resize(); draw();
+})();
+
+/* Efek dinamis: judul berjalan, kemiringan kartu, progres gulir, muncul saat digulir */
+get('/api/popular?limit=9').then(items => {
+  const line = items.map(m => `<span class="px-5">${esc(m.title)}</span><span class="text-pink-200/60">✦</span>`).join('');
+  $('#ticker').innerHTML = line + line;   // digandakan agar putarannya mulus
+}).catch(() => $('.ticker').hidden = true);
+
+if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 10}deg`);
+    card.style.setProperty('--rx', `${(.5 - (e.clientY - r.top) / r.height) * 10}deg`);
+  }, { passive: true });
+}
+addEventListener('scroll', () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $('#bar').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+}, { passive: true });
+const seen = new IntersectionObserver(list => list.forEach(x => {
+  if (x.isIntersecting) { x.target.classList.add('in'); seen.unobserve(x.target); }
+}), { rootMargin: '0px 0px -40px' });
+document.querySelectorAll('section[id]').forEach(s => seen.observe(s));
+
+/* Init */
+get('/api/health').then(d => {
+  $('#health').textContent = `${Number(d.total_movies).toLocaleString('id-ID')} film`;
+  $('#dot').className = 'w-2 h-2 rounded-full bg-green-400';
+}).catch(() => {
+  $('#health').textContent = 'Offline';
+  $('#dot').className = 'w-2 h-2 rounded-full bg-red-400';
+});
+shelf($('#popular'), '/api/popular?limit=12', frame, 8, 'shrink-0 w-44 mx-2 aspect-[2/3]');
+shelf($('#rated'), '/api/featured?limit=6', rated, 6, 'aspect-[2/3]');
+</script>
+</body>
+</html>
